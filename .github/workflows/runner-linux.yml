@@ -29,7 +29,7 @@ jobs:
         run: |
           set -e
           mkdir -p "$HOME/.vnc" "$HOME/.config/tigervnc"
-          tigervncpasswd -f <<< "$SESSION_PASS" > "$HOME/.config/tigervnc/passwd"
+          tigervncpasswd -f <<< "$session_pass" > "$HOME/.config/tigervnc/passwd"
           cp "$HOME/.config/tigervnc/passwd" "$HOME/.vnc/passwd"
           chmod 600 "$HOME/.config/tigervnc/passwd" "$HOME/.vnc/passwd"
           printf '#!/bin/sh\nunset SESSION_MANAGER\nunset DBUS_SESSION_BUS_ADDRESS\nexec xfce4-session\n' > "$HOME/.vnc/xstartup"
@@ -49,7 +49,7 @@ jobs:
           wget -q "$URL" -O /tmp/rustdesk.deb
           sudo dpkg -i /tmp/rustdesk.deb || sudo apt-get install -f -y
           # 设置客户端密码（与 VNC 同一次会话密码）
-          rustdesk --password "$SESSION_PASS" >/dev/null 2>&1 || true
+          rustdesk --password "$session_pass" >/dev/null 2>&1 || true
           # 无头模式跑在 XFCE 的 X 显示上，监听 21116（组网内直连）
           DISPLAY=:1 nohup rustdesk --service > /tmp/rustdesk.log 2>&1 &
           sleep 6
@@ -99,7 +99,7 @@ jobs:
             | grep -oE '\b(10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}\.[0-9]{1,3})\b' | head -1 || true)
           RUID=$(tr -d '[:space:]' < "$HOME/.config/rustdesk/id" 2>/dev/null | head -c 20 || true)
           cat > connection.json <<JSON
-          {"version":2,"os":"linux","mesh_ip":"$ET_IP","vnc":{"host":"$ET_IP","port":5901,"password":"$SESSION_PASS","display":1},"rustdesk":{"id":"$RUID","password":"$SESSION_PASS","direct":"$ET_IP:21116"},"keepalive_minutes":30,"created_at":"$(date -Iseconds)"}
+          {"version":2,"os":"linux","mesh_ip":"$ET_IP","vnc":{"host":"$ET_IP","port":5901,"password":"$session_pass","display":1},"rustdesk":{"id":"$RUID","password":"$session_pass","direct":"$ET_IP:21116"},"keepalive_minutes":30,"created_at":"$(date -Iseconds)"}
           JSON
           cat connection.json
 
