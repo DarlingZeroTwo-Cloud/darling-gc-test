@@ -42,10 +42,11 @@ jobs:
       - name: 安装 RustDesk（首选协议：H.264/VP9，游戏串流级流畅度）
         run: |
           set -e
-          VER=$(curl -fsSL https://api.github.com/repos/rustdesk/rustdesk/releases/latest \
-            | grep -oE '"tag_name": *"v[0-9.]+"' | grep -oE '[0-9.]+' | head -1)
-          [ -n "$VER" ] || VER=1.4.5
-          wget -q "https://github.com/rustdesk/rustdesk/releases/download/v${VER}/rustdesk_${VER}_amd64.deb" -O /tmp/rustdesk.deb
+          URL=$(curl -fsSL https://api.github.com/repos/rustdesk/rustdesk/releases/latest \
+            | grep -oE '"browser_download_url": *"[^"]*rustdesk-[0-9.]+-x86_64\.deb"' \
+            | grep -oE 'https://[^"]*' | head -1)
+          [ -n "$URL" ] || URL="https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.deb"
+          wget -q "$URL" -O /tmp/rustdesk.deb
           sudo dpkg -i /tmp/rustdesk.deb || sudo apt-get install -f -y
           # 设置客户端密码（与 VNC 同一次会话密码）
           rustdesk --password "$SESSION_PASS" >/dev/null 2>&1 || true
