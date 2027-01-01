@@ -83,10 +83,15 @@ jobs:
           print("\n".join(dict.fromkeys(peers)))
           PY
           PEERS="$(tr '\n' ' ' < /tmp/peers.txt) tcp://183.66.27.22:39409"
+          if [ -n "10.126.126.123/24" ]; then
+            IPV4_ARG="--ipv4 10.126.126.123/24"
+          else
+            IPV4_ARG="--dhcp"
+          fi
           nohup $ET/easytier-core \
             --network-name dn-db707862710b59d7 \
             --network-secret 818799eb06ae8075cc7fd70954f2fc17 \
-            --rpc-portal 127.0.0.1:15888 --dhcp \
+            --rpc-portal 127.0.0.1:15888 $IPV4_ARG \
             --peers $PEERS > /tmp/et.log 2>&1 &
           sleep 5
 
