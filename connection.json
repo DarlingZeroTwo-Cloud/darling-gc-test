@@ -1,1 +1,1 @@
-{"version":2,"os":"linux","mesh_ip":"10.1.0.103","vnc":{"host":"10.1.0.103","port":5901,"password":"QHHuFyenUkUg","display":1},"rustdesk":{"id":"","password":"QHHuFyenUkUg","direct":"10.1.0.103:21116"},"keepalive_minutes":30,"created_at":"2027-01-01T12:09:08+00:00"}
+{"version":2,"os":"linux","mesh_ip":"","vnc":{"host":"","port":5901,"password":"wRJ205zHrBGL","display":1},"rustdesk":{"id":"","password":"wRJ205zHrBGL","direct":":21116"},"keepalive_minutes":30,"created_at":"2027-01-01T12:26:16+00:00"}
