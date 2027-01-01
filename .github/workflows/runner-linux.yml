@@ -95,8 +95,16 @@ jobs:
         run: |
           set -e
           ET=/opt/easytier/easytier-linux-x86_64
-          ET_IP=$($ET/easytier-cli -p 127.0.0.1:15888 node info 2>/dev/null \
-            | grep -oE '\b(10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}\.[0-9]{1,3})\b' | head -1 || true)
+          # DHCP 分配虚拟 IP 可能要十几秒：轮询 "Virtual IP" 行，避免误抓物理网卡
+          ET_IP=""
+          for i in $(seq 1 20); do
+            ET_IP=$($ET/easytier-cli -p 127.0.0.1:15888 node info 2>/dev/null \
+              | grep -i "Virtual IP" \
+              | grep -oE '\b(10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}\.[0-9]{1,3})\b' | head -1 || true)
+            [ -n "$ET_IP" ] && break
+            sleep 3
+          done
+          echo "mesh ip: $ET_IP"
           RUID=$(tr -d '[:space:]' < "$HOME/.config/rustdesk/id" 2>/dev/null | head -c 20 || true)
           cat > connection.json <<JSON
           {"version":2,"os":"linux","mesh_ip":"$ET_IP","vnc":{"host":"$ET_IP","port":5901,"password":"$session_pass","display":1},"rustdesk":{"id":"$RUID","password":"$session_pass","direct":"$ET_IP:21116"},"keepalive_minutes":30,"created_at":"$(date -Iseconds)"}
